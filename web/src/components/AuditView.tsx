@@ -19,8 +19,8 @@ import {
 } from "@core/audit/liveAudit";
 
 const ORIGINS = [
-  "https://claude.ai",
   "http://localhost:6274",
+  "https://claude.ai",
   "https://chatgpt.com",
   "https://app.maximahq.com",
 ];
@@ -54,7 +54,7 @@ export function AuditView() {
   const [mode, setMode] = useState<McpFixMode>("before_fix");
   const [method, setMethod] = useState<McpRequestMethod>("OPTIONS");
   const [path, setPath] = useState<McpEndpointPath>("/mcp");
-  const [origin, setOrigin] = useState<string>("https://claude.ai");
+  const [origin, setOrigin] = useState<string>("http://localhost:6274");
   const [hasBearerToken, setHasBearerToken] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -97,12 +97,10 @@ export function AuditView() {
           </div>
           <h1 className="view-title">Live Surface Audit &amp; MCP CORS Lab</h1>
           <p className="view-subtitle">
-            Four real findings verified on {LIVE_AUDIT_DATE} via passive HTTP inspection of
-            Maxima&apos;s public endpoints (<span className="code-inline">mcp.maximahq.com</span>,{" "}
-            <span className="code-inline">status.maximahq.com</span>,{" "}
-            <span className="code-inline">app.maximahq.com</span>,{" "}
-            <span className="code-inline">www.maxima.ai</span>), paired with an interactive Go
-            middleware simulator.
+            Reproducible CORS preflight check verified on {LIVE_AUDIT_DATE} against{" "}
+            <span className="code-inline">mcp.maximahq.com</span>, paired with an interactive Go{" "}
+            <span className="code-inline">net/http</span> middleware simulator comparing auth-first
+            vs CORS-first execution.
           </p>
         </div>
         <div className="view-actions">
@@ -156,8 +154,8 @@ export function AuditView() {
               Interactive <span className="mono">mcp.maximahq.com</span> CORS Middleware Simulator
             </h2>
             <p className="section-desc">
-              Toggle middleware order to reproduce the live 401 preflight bug and verify the
-              CORS-first 204 fix for Claude Web, MCP Inspector, and ChatGPT.
+              Toggle middleware order to reproduce the live 401 preflight response and verify the
+              CORS-first 204 fix for direct browser MCP clients such as MCP Inspector.
             </p>
           </div>
           <div className="pill-group">

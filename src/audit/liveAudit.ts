@@ -56,79 +56,22 @@ export const LIVE_AUDIT_FINDINGS: readonly LiveAuditFinding[] = [
     id: "MCP-CORS-01",
     severity: "high",
     surface: "mcp.maximahq.com",
-    title: "OPTIONS /mcp returns HTTP 401 without CORS headers (breaks browser MCP clients)",
+    title: "OPTIONS /mcp returns HTTP 401 without CORS headers (blocks direct browser MCP clients)",
     endpoint: "https://mcp.maximahq.com/mcp",
     observedAt: LIVE_AUDIT_DATE,
     observedBehavior:
-      "CORS preflight OPTIONS https://mcp.maximahq.com/mcp returns HTTP 401 Unauthorized (body: 'no bearer token') with zero Access-Control-Allow-* headers for Origin: https://claude.ai, Origin: http://localhost:6274 (MCP Inspector), and Origin: https://chatgpt.com. By contrast, OPTIONS https://mcp.maximahq.com/.well-known/oauth-protected-resource/mcp returns HTTP 204 with Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: GET, OPTIONS, Access-Control-Allow-Headers: Content-Type.",
+      "CORS preflight OPTIONS https://mcp.maximahq.com/mcp returns HTTP 401 Unauthorized (body: 'no bearer token') with zero Access-Control-Allow-* headers for browser origins such as http://localhost:6274 (MCP Inspector), https://claude.ai, and https://chatgpt.com. By contrast, OPTIONS https://mcp.maximahq.com/.well-known/oauth-protected-resource/mcp returns HTTP 204 with Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: GET, OPTIONS, Access-Control-Allow-Headers: Content-Type.",
     expectedBehavior:
-      "OPTIONS /mcp must return HTTP 204 No Content with Access-Control-Allow-Origin, Access-Control-Allow-Methods (GET, POST, DELETE, OPTIONS), Access-Control-Allow-Headers (Authorization, Content-Type, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID), and Access-Control-Expose-Headers (Mcp-Session-Id, WWW-Authenticate) BEFORE bearer auth runs. Unauthenticated GET/POST should continue returning HTTP 401 + RFC 9728 WWW-Authenticate along with CORS headers so browser clients can inspect WWW-Authenticate and begin OAuth discovery.",
+      "OPTIONS /mcp must return HTTP 204 No Content with Access-Control-Allow-Origin, Access-Control-Allow-Methods (GET, POST, DELETE, OPTIONS), Access-Control-Allow-Headers (Authorization, Content-Type, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID), and Access-Control-Expose-Headers (Mcp-Session-Id, WWW-Authenticate) BEFORE bearer auth runs. Unauthenticated GET/POST should continue returning HTTP 401 + RFC 9728 WWW-Authenticate along with CORS headers so direct browser clients can inspect WWW-Authenticate and begin OAuth discovery.",
     rootCause:
-      "Bearer token authentication middleware is mounted ahead of CORS preflight handling on /mcp. Because browsers omit the Authorization header on CORS preflight OPTIONS requests by specification, auth rejects preflight before CORS headers are written.",
+      "Bearer token authentication middleware runs ahead of CORS preflight handling on /mcp. Because browsers omit the Authorization header on CORS preflight OPTIONS requests by specification, auth rejects preflight before CORS headers are written.",
     impact:
-      "Browser-based MCP clients (Claude web, ChatGPT web, local MCP Inspector on localhost:6274) fail during preflight before they can even read the RFC 9728 WWW-Authenticate header to discover OAuth metadata.",
+      "Direct browser-based MCP clients (such as local MCP Inspector on localhost:6274 or browser-hosted agent clients) fail during preflight before they can send a bearer token or read WWW-Authenticate. Server-side connectors are unaffected.",
     remediation:
       "Reorder HTTP middleware on /mcp to CORS -> BearerAuth -> MCPHandler. See drop-in Go net/http implementation and unit tests in go/mcpcors/middleware.go.",
     reproCommand:
-      "curl -i -X OPTIONS https://mcp.maximahq.com/mcp -H 'Origin: https://claude.ai' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type,mcp-protocol-version'",
+      "curl -i -X OPTIONS https://mcp.maximahq.com/mcp -H 'Origin: http://localhost:6274' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type,mcp-protocol-version'",
     referenceFixPath: "go/mcpcors/middleware.go",
-  },
-  {
-    id: "STATUS-DNS-02",
-    severity: "medium",
-    surface: "status.maximahq.com",
-    title: "Legacy status.maximahq.com redirects to an inactive Atlassian Statuspage",
-    endpoint: "https://status.maximahq.com/",
-    observedAt: LIVE_AUDIT_DATE,
-    observedBehavior:
-      "GET https://status.maximahq.com/ redirects to https://maximahq.statuspage.io/inactive ('Maxima Status - Page Inactive'), while the live operational status page is actively hosted on Incident.io at https://status.maxima.ai/.",
-    expectedBehavior:
-      "https://status.maximahq.com/ should 301-redirect directly to https://status.maxima.ai/ so customers on the maximahq.com domain do not land on an inactive status page.",
-    rootCause:
-      "DNS/CNAME and redirect configuration for the legacy maximahq.com status subdomain remained pointed at Atlassian Statuspage after migrating incident reporting to status.maxima.ai.",
-    impact:
-      "Enterprise customers or security/compliance reviewers checking status.maximahq.com encounter an inactive status page instead of current uptime telemetry.",
-    remediation:
-      "Replace the Atlassian Statuspage CNAME on status.maximahq.com with a 301 redirect to https://status.maxima.ai/.",
-    reproCommand: "curl -iL https://status.maximahq.com/",
-  },
-  {
-    id: "APP-ROUTE-03",
-    severity: "low",
-    surface: "app.maximahq.com",
-    title: "/signup falls through to Next.js dynamic route /[period] & /login chunk waterfall",
-    endpoint: "https://app.maximahq.com/signup",
-    observedAt: LIVE_AUDIT_DATE,
-    observedBehavior:
-      "GET https://app.maximahq.com/signup matches Next.js dynamic route header X-Matched-Path: /[period] instead of returning a clean redirect to /login or 404. Additionally, /login executes a multi-hop client-side JS chunk waterfall before painting the Descope login form.",
-    expectedBehavior:
-      "Non-period paths such as /signup should redirect explicitly to /login (or return 404) via route validation, and /login should minimize pre-paint client chunk hops.",
-    rootCause:
-      "Top-level dynamic segment /[period] accepts arbitrary path strings without YYYY-MM validation in middleware or route layout.",
-    impact:
-      "Minor navigation rough edge for direct /signup links and slower first-contentful-paint on cold /login loads.",
-    remediation:
-      "Add an explicit /signup -> /login redirect and validate the [period] segment pattern in Next.js middleware; preload critical auth chunks on /login.",
-    reproCommand: "curl -I https://app.maximahq.com/signup",
-  },
-  {
-    id: "WEB-WIDGET-04",
-    severity: "low",
-    surface: "www.maxima.ai",
-    title: "Breakout AI command-bar widget returns HTTP 403 & /transaction-matching hero metric mismatch",
-    endpoint: "https://www.maxima.ai/transaction-matching",
-    observedAt: LIVE_AUDIT_DATE,
-    observedBehavior:
-      "On www.maxima.ai, the embedded Breakout AI command-bar widget returns HTTP 403 ('Load failed, error in settings', 'No visitor ID available'), leaving an empty shadow root. Separately, the /transaction-matching hero visual shows 98.4% in the summary table alongside 98.7% in the adjacent Max drawer for the same 428,391-row run.",
-    expectedBehavior:
-      "Third-party command-bar embeds should initialize cleanly without 403 console errors (or be removed if retired), and product screenshot metrics for the same run should reconcile identically.",
-    rootCause:
-      "Breakout AI widget settings/visitor-ID auth call is rejected with 403 in browser context; marketing hero composition combined two slightly different match-rate states.",
-    impact:
-      "Console error noise for visitors and a minor numerical discrepancy on a page showcasing accounting precision.",
-    remediation:
-      "Refresh or retire the Breakout AI embed configuration and align the 428,391-row hero summary table and Max drawer figures.",
-    reproCommand: "Open https://www.maxima.ai/transaction-matching and inspect network 403 + hero metrics.",
   },
 ];
 

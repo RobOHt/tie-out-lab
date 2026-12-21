@@ -25,14 +25,14 @@ Maxima's product app (`app.maximahq.com`) is invite-only enterprise software, so
 4. **48-Case Deterministic Eval Harness**
    - Runs 48 self-contained test cases across 6 categories (False-Tie Controls, Double-Entry Integer-Cent Math, Multi-Entity Matching and FX, SoD and Period Locks, Durable AG-UI Streaming, and MCP CORS Preflight) directly in the browser and in CI (`npm run eval`).
 5. **Live Surface Audit and Go Middleware Fix (`go/mcpcors` + `go/stream`)**
-   - Documents the live `2026-12-21` finding that `OPTIONS https://mcp.maximahq.com/mcp` returns HTTP `401 no bearer token` with missing CORS headers for browser origins (`https://claude.ai`, `http://localhost:6274`, `https://chatgpt.com`), while `/.well-known/oauth-protected-resource/mcp` returns `204` with `Access-Control-Allow-Origin: *`.
-   - Includes an interactive request simulator (`Before Fix` vs `After Fix`) and tested standard-library Go implementations in `go/mcpcors/` and `go/stream/` (verified under `go test -race -v ./...` in GitHub Actions).
+   - Documents the live `2026-12-21` finding that `OPTIONS https://mcp.maximahq.com/mcp` returns HTTP `401 no bearer token` with missing CORS headers when called directly from a browser origin (such as MCP Inspector on `http://localhost:6274`), while `/.well-known/oauth-protected-resource/mcp` returns `204` with `Access-Control-Allow-Origin: *`.
+   - Includes an interactive request simulator (`Before Fix` vs `After Fix`) and standard-library Go reference packages with unit tests in `go/mcpcors/` and `go/stream/`.
 
 ## Architecture and Tech Stack
 
 - **Frontend:** TypeScript, React 19, Redux Toolkit, Vite (`web/src/`)
 - **Deterministic Core:** Zero-float integer-cent accounting, matching, AG-UI protocol reducer, durable broker, and 48-case eval suite (`src/`)
-- **Go Reference Packages:** Standard-library `net/http` CORS-before-auth MCP middleware (`go/mcpcors/`) and race-tested subscribe-first SSE reconnect broker (`go/stream/`)
+- **Go Reference Packages:** Standard-library `net/http` CORS-before-auth MCP middleware (`go/mcpcors/`) and subscribe-first SSE reconnect broker (`go/stream/`) with unit tests ready to run with Go 1.22+
 
 ## Verification and Testing
 

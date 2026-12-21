@@ -135,15 +135,11 @@ describe("Durable AG-UI protocol & chaos broker", () => {
 });
 
 describe("Live public surface & MCP CORS audit", () => {
-  it("records all 4 verified 2026-12-21 findings", () => {
+  it("records the verified 2026-12-21 MCP CORS finding", () => {
     expect(LIVE_AUDIT_DATE).toBe("2026-12-21");
-    expect(LIVE_AUDIT_FINDINGS).toHaveLength(4);
-    expect(LIVE_AUDIT_FINDINGS.map((f) => f.severity)).toEqual([
-      "high",
-      "medium",
-      "low",
-      "low",
-    ]);
+    expect(LIVE_AUDIT_FINDINGS).toHaveLength(1);
+    expect(LIVE_AUDIT_FINDINGS.map((f) => f.severity)).toEqual(["high"]);
+    expect(LIVE_AUDIT_FINDINGS[0]?.id).toBe("MCP-CORS-01");
   });
 
   it("models /.well-known metadata endpoint, /health, and untrusted origins accurately", () => {
