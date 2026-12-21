@@ -122,7 +122,7 @@ export const EVAL_CASES: readonly EvalCaseDefinition[] = [
     id: "FT-01",
     category: "false_tie",
     name: "Maxima Worked Example 2 detects false tie",
-    description: "April cash workpaper appears tied at $2,558,200.00 but fails control checks.",
+    description: "April cash workpaper appears tied at $2,535,700.00 ($0.00 variance) while hiding unposted fee and stopped check.",
     run: () => {
       const sc = getScenario("apr-false-tie");
       const ev = evaluateReconciliation({
@@ -144,7 +144,7 @@ export const EVAL_CASES: readonly EvalCaseDefinition[] = [
     id: "FT-02",
     category: "false_tie",
     name: "Unposted workpaper bank fee triggers CTRL-01",
-    description: "$150.00 bank fee deducted on workpaper without a posted GL JE raises CTRL-01 blocker.",
+    description: "$5,200.00 bank fee deducted on workpaper without a posted GL JE raises CTRL-01 blocker.",
     run: () => {
       const sc = getScenario("apr-false-tie");
       const ev = evaluateReconciliation({

@@ -142,20 +142,18 @@ export function ReconciliationView() {
               {item.ageDays}d{item.rolledPeriods > 0 ? ` • ${item.rolledPeriods}p rolled` : ""}
             </span>
           </div>
-        </td>
-        <td>
-          <div className="cell-primary" style={{ fontSize: 12 }}>
+          <div className="cell-sub" style={{ marginTop: 4, fontSize: 11.5 }}>
+            <strong>Owner:</strong>{" "}
             {item.owner ?? <span style={{ color: "var(--danger-text)", fontWeight: 600 }}>Unassigned</span>}
-          </div>
-          <div className="cell-sub mono" style={{ fontSize: 11 }}>
-            {item.evidence ?? "No evidence attached"}
+            {" · "}
+            <span className="mono">{item.evidence ?? "No evidence attached"}</span>
           </div>
         </td>
         <td
           className={`right num-right ${
             item.amountCents > 0 ? "num-pos" : item.amountCents < 0 ? "num-neg" : ""
           }`}
-          style={{ fontWeight: 600 }}
+          style={{ fontWeight: 600, verticalAlign: "top" }}
         >
           {item.amountCents > 0 ? "+" : ""}
           {formatCents(item.amountCents)}
@@ -383,7 +381,7 @@ export function ReconciliationView() {
             <span>{warningsCount} warning{warningsCount === 1 ? "" : "s"}</span>
             <span>•</span>
             <span className="mono" title={snapshotHash}>
-              #{snapshotHash.slice(0, 10)}
+              #{snapshotHash.replace(/^sha256-sim:/, "").slice(0, 8)}
             </span>
           </div>
         </div>
@@ -406,14 +404,13 @@ export function ReconciliationView() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Reconciling Item &amp; Outcome</th>
-                  <th>Owner / Evidence</th>
+                  <th>Reconciling Item, Outcome &amp; Evidence</th>
                   <th className="right">Amount</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td colSpan={2} className="cell-primary">
+                  <td className="cell-primary">
                     Unadjusted Bank Statement Ending Balance
                   </td>
                   <td className="right num-right" style={{ fontWeight: 600 }}>
@@ -422,7 +419,7 @@ export function ReconciliationView() {
                 </tr>
                 {bankItems.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="cell-sub" style={{ textAlign: "center", padding: 16 }}>
+                    <td colSpan={2} className="cell-sub" style={{ textAlign: "center", padding: 16 }}>
                       No bank-side reconciling items.
                     </td>
                   </tr>
@@ -430,7 +427,7 @@ export function ReconciliationView() {
                   bankItems.map(renderBridgeRow)
                 )}
                 <tr className="row-total">
-                  <td colSpan={2}>Adjusted Bank Balance</td>
+                  <td>Adjusted Bank Balance</td>
                   <td className="right num-right">{formatCents(bridge.adjustedBankCents)}</td>
                 </tr>
               </tbody>
@@ -453,14 +450,13 @@ export function ReconciliationView() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Reconciling Item &amp; Outcome</th>
-                  <th>Owner / Evidence</th>
+                  <th>Reconciling Item, Outcome &amp; Evidence</th>
                   <th className="right">Amount</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td colSpan={2} className="cell-primary">
+                  <td className="cell-primary">
                     Posted General Ledger Ending Balance
                   </td>
                   <td className="right num-right" style={{ fontWeight: 600 }}>
@@ -469,7 +465,7 @@ export function ReconciliationView() {
                 </tr>
                 {bookItems.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="cell-sub" style={{ textAlign: "center", padding: 16 }}>
+                    <td colSpan={2} className="cell-sub" style={{ textAlign: "center", padding: 16 }}>
                       No book-side reconciling items.
                     </td>
                   </tr>
@@ -477,12 +473,12 @@ export function ReconciliationView() {
                   bookItems.map(renderBridgeRow)
                 )}
                 <tr className="row-total">
-                  <td colSpan={2}>Adjusted Book Balance (Posted GL Basis)</td>
+                  <td>Adjusted Book Balance (Posted GL Basis)</td>
                   <td className="right num-right">{formatCents(bridge.adjustedBookCents)}</td>
                 </tr>
                 {bridge.workpaperReportedBookCents !== bridge.adjustedBookCents && (
                   <tr>
-                    <td colSpan={2} className="cell-sub">
+                    <td className="cell-sub">
                       Naive Workpaper Claimed Book (Prematurely Includes Unposted JEs)
                     </td>
                     <td className="right num-right num-muted">

@@ -36,9 +36,7 @@ export function Sidebar({ evalBadge, evalAllPassed }: SidebarProps) {
     ? { text: "Certified", tone: "ok" as const }
     : evaluation.blockersCount > 0
     ? {
-        text: `${evaluation.blockersCount} ${
-          evaluation.blockersCount === 1 ? "Blocker" : "Blockers"
-        }`,
+        text: `${evaluation.blockersCount} blk`,
         tone: "danger" as const,
       }
     : { text: "Ready", tone: "ok" as const };
@@ -70,7 +68,7 @@ export function Sidebar({ evalBadge, evalAllPassed }: SidebarProps) {
       id: "stream",
       label: "Durable Stream Lab",
       icon: Radio,
-      badgeText: streamHealthy ? "Healthy" : "Corrupted",
+      badgeText: streamHealthy ? "OK" : "Error",
       badgeTone: streamHealthy ? "ok" : "danger",
     },
     {
@@ -84,7 +82,7 @@ export function Sidebar({ evalBadge, evalAllPassed }: SidebarProps) {
       id: "audit",
       label: "Live Surface Audit",
       icon: Globe,
-      badgeText: `${LIVE_AUDIT_FINDINGS.length} Findings`,
+      badgeText: `${LIVE_AUDIT_FINDINGS.length}`,
       badgeTone: "warn",
     },
   ];

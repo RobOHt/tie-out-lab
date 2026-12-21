@@ -80,7 +80,7 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
             '{"scenario":"multi-entity-clearing",',
             '"entities":["us-corp","ca-inc"],"period":"2026-04"}',
           ],
-          resultSummary: "Loaded 14 bank lines and 18 GL lines across US Corp and Canada Inc.",
+          resultSummary: "Loaded 12 bank lines and 12 GL lines across US Corp and Canada Inc.",
           isSideEffect: false,
         },
       },
@@ -100,7 +100,7 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
             '{"trimCurrencyWhitespace":true,',
             '"fxRatesToUsdBps":{"CAD":7300}}',
           ],
-          resultSummary: "Normalized 3 trailing-space currency records with full audit trail.",
+          resultSummary: "Normalized 4 trailing-space currency records with full audit trail.",
           isSideEffect: false,
         },
       },
@@ -129,7 +129,7 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
         stepName: "Stage Balanced Adjusting JEs in ERP",
         messageId: "msg-4-stage-je",
         textChunks: [
-          "Staging balanced Stripe fee and CAD FX ",
+          "Staging balanced suspense reclassification and CAD FX ",
           "revaluation entries in NetSuite as draft ",
           "with deterministic idempotency keys (never self-approved).",
         ],
@@ -137,7 +137,7 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
           id: "tc-4-erp-stage-je",
           name: "erp_stage_journal_entries",
           argChunks: [
-            '{"entityId":"us-corp","entries":["JE-STRIPE-FEE","JE-FX-CAD"],',
+            '{"entityId":"us-corp","entries":["JE-ME-001","JE-ME-002"],',
             '"idempotencyKey":"idem-multi-entity-2026-04-v1"}',
           ],
           resultSummary: "Staged 2 balanced draft JEs (debits == credits) awaiting Controller sign-off.",
@@ -295,8 +295,8 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
       messageId: "msg-1-ingest",
       textChunks: [
         "Pulling April 2026 operating bank statement ",
-        "($2,567,850.00) and posted NetSuite GL 1010 ",
-        "($2,558,350.00) for Worked Example 2.",
+        "($2,498,200.00) and posted NetSuite GL 1010 ",
+        "($2,540,900.00) for Worked Example 2.",
       ],
       toolCall: {
         id: "tc-1-fetch-feeds",
@@ -334,16 +334,16 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
       stepName: "Execute Matching & False-Tie Control Audit",
       messageId: "msg-3-match-audit",
       textChunks: [
-        "Detected FALSE TIE! Workpaper claims $2,558,200.00 tie, ",
-        "but $150.00 bank fee was deducted on workpaper without a posted JE (CTRL-01) ",
-        "and Check #4812 ($2,500.00) is stopped at bank (CTRL-02).",
+        "Detected FALSE TIE! Workpaper claims $2,535,700.00 tie, ",
+        "but $5,200.00 bank fee was deducted on workpaper without a posted JE (CTRL-01) ",
+        "and Check #4418 ($25,000.00) is stopped at bank (CTRL-02).",
       ],
       toolCall: {
         id: "tc-3-match-audit",
         name: "evaluate_tie_out_controls",
         argChunks: [
-          '{"bankEndingCents":256785000,',
-          '"glPostedEndingCents":255835000}',
+          '{"bankEndingCents":249820000,',
+          '"glPostedEndingCents":254090000}',
         ],
         resultSummary: "Blocked false tie: true adjusted balance after JEs will be $2,560,700.00.",
         isSideEffect: false,
@@ -354,18 +354,18 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
       stepName: "Stage Balanced Adjusting JEs in ERP",
       messageId: "msg-4-stage-je",
       textChunks: [
-        "Staging JE-01 (Dr Bank Fees $150 / Cr Cash $150) ",
-        "and JE-02 (Dr Cash $2,500 / Cr AP $2,500 void Check #4812) ",
+        "Staging JE-APR-001 (Dr Bank Fees $5,200 / Cr Cash $5,200) ",
+        "and JE-APR-002 (Dr Cash $25,000 / Cr AP $25,000 void Check #4418) ",
         "with deterministic idempotency keys.",
       ],
       toolCall: {
         id: "tc-4-erp-stage-je",
         name: "erp_stage_journal_entries",
         argChunks: [
-          '{"entries":["JE-APR-FEE-150","JE-APR-VOID-4812"],',
+          '{"entries":["JE-APR-001","JE-APR-002"],',
           '"idempotencyKey":"idem-apr-false-tie-2026-04-v1"}',
         ],
-        resultSummary: "Staged 2 balanced adjusting JEs (+$2,350.00 net cash impact) as draft.",
+        resultSummary: "Staged 2 balanced adjusting JEs (+$19,800.00 net cash impact) as draft.",
         isSideEffect: true,
         idempotencyKey: "idem-apr-false-tie-2026-04-v1",
       },
@@ -376,7 +376,7 @@ export function buildScenarioAgentScript(scenarioId: CloseScenario["id"]): Scena
       messageId: "msg-5-gate",
       textChunks: [
         "Maker-checker SoD enforced: Max cannot approve own JEs. ",
-        "Pausing workflow for Controller to approve JE-01 & JE-02 ",
+        "Pausing workflow for Controller to approve JE-APR-001 & JE-APR-002 ",
         "and certify the true $2,560,700.00 balance.",
       ],
       toolCall: {

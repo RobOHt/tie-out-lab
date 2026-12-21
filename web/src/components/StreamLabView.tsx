@@ -474,10 +474,10 @@ export function StreamLabView() {
 
         <div className={`kpi-card ${doublePosted ? "kpi-danger" : "kpi-ok"}`}>
           <div className="kpi-label">ERP JE Post Execs</div>
-          <div className="kpi-value" style={{ fontSize: 17 }}>
+          <div className="kpi-value" style={{ fontSize: 16 }}>
             {doublePosted
-              ? `${maxErpExecutions}x DOUBLE POSTED!`
-              : `${maxErpExecutions || 1}x Exactly Once`}
+              ? `${maxErpExecutions}x Double Post`
+              : `${maxErpExecutions || 1}x Exact`}
           </div>
           <div className="kpi-meta mono">
             {erpEntries.map(([id, c]) => `${id}: ${c}x`).join(", ") || "No side effects"}
